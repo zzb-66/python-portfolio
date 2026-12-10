@@ -35,6 +35,52 @@ from flask import Flask, g, jsonify, request
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
 MAX_TITLE_LEN = 200
 
+# /demo 的内置演示页（纯静态 HTML + 调用本接口的 JS，用于演示与截图）
+DEMO_HTML = """<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="utf-8"><title>Todo API 演示</title>
+<style>
+  body{font-family:"Microsoft YaHei",Arial,sans-serif;background:#f5f7fa;margin:0;padding:30px;color:#1f2937}
+  .wrap{max-width:620px;margin:0 auto;background:#fff;border-radius:12px;padding:26px 30px;box-shadow:0 2px 12px rgba(0,0,0,.08)}
+  h1{font-size:20px;margin:0 0 4px;color:#1F4E78}
+  .sub{color:#6b7280;font-size:13px;margin-bottom:18px}
+  .row{display:flex;gap:8px;margin-bottom:14px}
+  .row input{flex:1;padding:10px 12px;border:1px solid #d1d5db;border-radius:8px;font-size:14px;outline:none}
+  .row input:focus{border-color:#1F4E78}
+  li input[type=checkbox]{flex:none;width:16px;height:16px}
+  button{padding:10px 16px;border:none;border-radius:8px;background:#1F4E78;color:#fff;cursor:pointer;font-size:14px}
+  ul{list-style:none;padding:0;margin:0}
+  li{display:flex;align-items:center;gap:10px;padding:12px 8px;border-bottom:1px solid #f0f2f5}
+  li .title{flex:1;font-size:14px}
+  li.done .title{text-decoration:line-through;color:#9ca3af}
+  .del{background:#fee2e2;color:#b91c1c;padding:6px 10px;font-size:12px}
+  .meta{margin-top:16px;font-size:12px;color:#9ca3af}
+</style></head><body>
+<div class="wrap">
+  <h1>Todo API 演示</h1>
+  <div class="sub">Flask + SQLite · 增删改查实时调用 REST 接口</div>
+  <div class="row"><input id="t" placeholder="输入待办事项，回车添加"><button onclick="add()">添加</button></div>
+  <ul id="list"></ul>
+  <div class="meta">接口：GET/POST /api/todos · PATCH/DELETE /api/todos/&lt;id&gt;</div>
+</div>
+<script>
+async function load(){
+  const r=await fetch('/api/todos'); const d=await r.json();
+  const ul=document.getElementById('list'); ul.innerHTML='';
+  d.items.forEach(t=>{
+    const li=document.createElement('li'); if(t.done) li.className='done';
+    li.innerHTML='<input type="checkbox" '+(t.done?'checked':'')+' onchange="toggle('+t.id+',this.checked)"><span class="title"></span><button class="del" onclick="del('+t.id+')">删除</button>';
+    li.querySelector('.title').textContent=t.title;
+    ul.appendChild(li);
+  });
+}
+async function add(){const i=document.getElementById('t');const v=i.value.trim();if(!v)return;
+  await fetch('/api/todos',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({title:v})});i.value='';load();}
+async function toggle(id,done){await fetch('/api/todos/'+id,{method:'PATCH',headers:{'Content-Type':'application/json'},body:JSON.stringify({done:done})});load();}
+async function del(id){await fetch('/api/todos/'+id,{method:'DELETE'});load();}
+document.getElementById('t').addEventListener('keydown',e=>{if(e.key==='Enter')add()});
+load();
+</script></body></html>"""
+
 
 # ------------------------------------------------------------------ 数据库
 def _init_db(db_path: str) -> None:
@@ -123,6 +169,11 @@ def create_app(db_path: str | None = None, api_key: str | None = None) -> Flask:
                 "DELETE /api/todos/<id>": "删除",
             },
         )
+
+    @app.get("/demo")
+    def demo():
+        """一个调用本接口的小页面，方便浏览器里直接体验。"""
+        return DEMO_HTML
 
     @app.get("/health")
     def health():

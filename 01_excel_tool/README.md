@@ -2,6 +2,8 @@
 
 把一堆结构相同的 Excel 汇总成一个带图表的报表。
 
+![效果预览](../docs/screenshots/excel_tool.jpg)
+
 ## 功能
 
 - 扫描文件夹下所有 `.xlsx`

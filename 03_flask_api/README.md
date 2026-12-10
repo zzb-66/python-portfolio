@@ -2,6 +2,8 @@
 
 一个标准 REST 风格的小接口，带参数校验、状态码、可选鉴权和单元测试。
 
+![效果预览](../docs/screenshots/flask_api.jpg)
+
 ## 安装
 
 ```bash
@@ -17,6 +19,7 @@ flask --app app run --debug
 ```
 
 默认地址：`http://127.0.0.1:5000`
+打开 `http://127.0.0.1:5000/demo` 可在浏览器里直接体验增删改查。
 
 ## 接口
 
@@ -24,6 +27,7 @@ flask --app app run --debug
 |---|---|---|
 | GET | `/` | 接口说明 |
 | GET | `/health` | 健康检查 |
+| GET | `/demo` | 内置演示页（浏览器体验增删改查） |
 | GET | `/api/todos` | 列表（`?done=true` / `?done=false` 筛选） |
 | POST | `/api/todos` | 新建，body: `{"title": "买牛奶"}` |
 | GET | `/api/todos/<id>` | 查看单条 |

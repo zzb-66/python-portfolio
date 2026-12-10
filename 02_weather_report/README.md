@@ -2,6 +2,8 @@
 
 从公开气象接口抓取多城市天气，存历史、出报表，可按间隔自动运行。
 
+![效果预览](../docs/screenshots/weather_report.jpg)
+
 ## 数据源
 
 [Open-Meteo](https://open-meteo.com)：免费、无需 Key、返回 JSON、

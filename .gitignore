@@ -1,0 +1,25 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+env/
+.env
+
+# 运行时产物 / 示例输出（仓库里不提交，运行后自动生成）
+01_excel_tool/sample_data/
+01_excel_tool/output/
+02_weather_report/data/
+02_weather_report/reports/
+
+# 数据库与临时文件
+*.db
+*.sqlite3
+~$*.xlsx
+
+# 编辑器 / 系统
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
